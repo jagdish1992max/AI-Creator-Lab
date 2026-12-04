@@ -1,0 +1,322 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Creator Lab</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0F19',
+            surface: '#131A2A',
+            borderSubtle: '#1E293B',
+            cyanAccent: '#00E5FF',
+            violetAccent: '#7C4DFF',
+            mutedSlate: '#94A3B8',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & mobile app feel */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #0B0F19;
+      color: #FFFFFF;
+      height: 100%;
+      overflow: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(0, 229, 255, 0); }
+    }
+    .mic-active {
+      animation: pulseGlow 1.3s infinite;
+      background-color: #00E5FF !important;
+      color: #0B0F19 !important;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="font-sans bg-obsidian text-white flex flex-col h-[100dvh] w-full max-w-md mx-auto relative shadow-2xl border-x border-borderSubtle/60">
+
+  <!-- ==================== TOP APP BAR ==================== -->
+  <header class="shrink-0 h-16 px-4 bg-surface/95 backdrop-blur-md border-b border-borderSubtle flex items-center justify-between z-20">
+    <div class="flex items-center gap-3">
+      <!-- Custom Inline SVG Logo: Microphone + Lightning Bolt -->
+      <div class="w-10 h-10 rounded-xl bg-obsidian border border-borderSubtle flex items-center justify-center shadow-lg shadow-cyanAccent/10">
+        <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00E5FF"/>
+              <stop offset="100%" stop-color="#7C4DFF"/>
+            </linearGradient>
+          </defs>
+          <!-- Audio waves -->
+          <path d="M9 17C6.5 20.5 6.5 27.5 9 31" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M39 17C41.5 20.5 41.5 27.5 39 31" stroke="#7C4DFF" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Mic Body -->
+          <rect x="17" y="8" width="14" height="22" rx="7" fill="url(#logoGrad)" fill-opacity="0.22" stroke="url(#logoGrad)" stroke-width="2.4"/>
+          <!-- Mic Stand -->
+          <path d="M13 24C13 30.075 17.925 35 24 35C30.075 35 35 30.075 35 24" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M24 35V41M19 41H29" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Lightning Bolt -->
+          <path d="M26.5 11L19.5 22H24.5L21.5 31L29.5 19.5H24.5L26.5 11Z" fill="#00E5FF" stroke="#0B0F19" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display text-lg font-bold tracking-tight leading-none text-white">AI Creator Lab</h1>
+        <p id="headerModelBadge" class="font-mono text-[10px] text-cyanAccent mt-1">gemini-3.5-flash-lite</p>
+      </div>
+    </div>
+
+    <!-- Settings Button -->
+    <button id="openSettingsBtn" aria-label="Settings" class="w-10 h-10 rounded-xl bg-obsidian border border-borderSubtle flex items-center justify-center text-mutedSlate hover:text-cyanAccent hover:border-cyanAccent/50 active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 overflow-hidden relative flex flex-col">
+
+    <!-- ========== TAB 1: AI AGENT CHAT ========== -->
+    <section id="tab-chat" class="tab-panel active flex-col h-full">
+      <!-- Chat Top Action Bar -->
+      <div class="px-4 py-2 bg-obsidian/80 border-b border-borderSubtle/60 flex items-center justify-between">
+        <span class="text-xs text-mutedSlate flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyanAccent inline-block"></span>
+          Hinglish / English Agent
+        </span>
+        <button id="clearChatBtn" class="text-xs font-medium text-mutedSlate hover:text-red-400 px-2.5 py-1 rounded-lg bg-surface border border-borderSubtle active:scale-95 transition">
+          Clear Chat
+        </button>
+      </div>
+
+      <!-- Messages List -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-4 pb-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <button class="quick-prompt shrink-0 text-xs px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-mutedSlate hover:text-cyanAccent hover:border-cyanAccent/50 transition" data-prompt="Save idea: AI Tools | 3 free AI apps for creators">
+          💡 Save Reel Idea
+        </button>
+        <button class="quick-prompt shrink-0 text-xs px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-mutedSlate hover:text-cyanAccent hover:border-cyanAccent/50 transition" data-prompt="4500 ka 18% GST kitna hoga?">
+          🧮 Calc GST
+        </button>
+        <button class="quick-prompt shrink-0 text-xs px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-mutedSlate hover:text-cyanAccent hover:border-cyanAccent/50 transition" data-prompt="Give me 3 viral hooks for a tech Reel in Hinglish">
+          🎬 Viral Hooks
+        </button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="p-3 bg-surface border-t border-borderSubtle flex items-center gap-2">
+        <button id="micBtn" aria-label="Voice Input" class="w-11 h-11 shrink-0 rounded-xl bg-obsidian border border-borderSubtle flex items-center justify-center text-cyanAccent active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+        </button>
+        <input id="chatInput" type="text" placeholder="Kuch bhi poochein ya idea save karein..." class="flex-1 h-11 px-3.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent transition" />
+        <button id="sendChatBtn" aria-label="Send" class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-cyanAccent to-violetAccent text-obsidian font-bold flex items-center justify-center active:scale-95 transition shadow-lg shadow-cyanAccent/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: SCRIPT & IDEA VAULT ========== -->
+    <section id="tab-vault" class="tab-panel flex-col h-full overflow-y-auto p-4 space-y-4 no-scrollbar">
+      <!-- Add New Idea Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-base font-bold text-white">New Idea / Script</h2>
+          <span class="font-mono text-[11px] text-violetAccent bg-violetAccent/10 px-2 py-0.5 rounded-md">Vault</span>
+        </div>
+
+        <!-- Topic Selection Chips -->
+        <div class="flex flex-wrap gap-1.5" id="vaultTopicSelector">
+          <button type="button" class="topic-select-chip px-3 py-1 rounded-full text-xs font-medium bg-cyanAccent text-obsidian" data-topic="AI Tools">AI Tools</button>
+          <button type="button" class="topic-select-chip px-3 py-1 rounded-full text-xs font-medium bg-obsidian border border-borderSubtle text-mutedSlate" data-topic="Tech Hacks">Tech Hacks</button>
+          <button type="button" class="topic-select-chip px-3 py-1 rounded-full text-xs font-medium bg-obsidian border border-borderSubtle text-mutedSlate" data-topic="Motivation">Motivation</button>
+          <button type="button" class="topic-select-chip px-3 py-1 rounded-full text-xs font-medium bg-obsidian border border-borderSubtle text-mutedSlate" data-topic="Reels Hook">Reels Hook</button>
+          <button type="button" class="topic-select-chip px-3 py-1 rounded-full text-xs font-medium bg-obsidian border border-borderSubtle text-mutedSlate" data-topic="Custom">Custom</button>
+        </div>
+
+        <input id="customTopicInput" type="text" placeholder="Custom topic ka naam likhein..." class="hidden w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent" />
+
+        <textarea id="vaultContentInput" rows="3" placeholder="Apna Reel idea, hook, ya script yahan likhein..." class="w-full p-3 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent resize-none"></textarea>
+
+        <button id="saveVaultBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyanAccent to-violetAccent text-obsidian font-display font-bold text-sm active:scale-[0.98] transition shadow-lg shadow-violetAccent/20">
+          Save to Vault
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <input id="vaultSearchInput" type="text" placeholder="Search saved ideas, hooks, topics..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface border border-borderSubtle text-sm text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent" />
+          <svg class="w-4 h-4 text-mutedSlate absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <div id="vaultFilterChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Saved Cards List -->
+      <div id="vaultList" class="space-y-3 pb-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: LINK SUMMARIZER ========== -->
+    <section id="tab-summarizer" class="tab-panel flex-col h-full overflow-y-auto p-4 space-y-4 no-scrollbar">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-base font-bold text-white">Link & Article Summarizer</h2>
+          <span class="font-mono text-[11px] text-cyanAccent bg-cyanAccent/10 px-2 py-0.5 rounded-md">5 Bullets</span>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs text-mutedSlate">Webpage URL paste karein</label>
+          <input id="sumUrlInput" type="url" placeholder="https://example.com/article" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-mutedSlate">Ya article text direct paste karein (Fallback)</label>
+            <button id="clearSumTextBtn" class="text-[11px] text-mutedSlate hover:text-cyanAccent">Clear</button>
+          </div>
+          <textarea id="sumFallbackText" rows="4" placeholder="Agar koi website fetch block kare, toh text yahan paste karke summarize karein..." class="w-full p-3 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent resize-none"></textarea>
+        </div>
+
+        <button id="summarizeBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyanAccent to-violetAccent text-obsidian font-display font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>Summarize in 5 Bullets</span>
+        </button>
+      </div>
+
+      <!-- Summary Result Card -->
+      <div id="summaryResultCard" class="hidden bg-surface border border-cyanAccent/30 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-borderSubtle pb-2">
+          <span class="font-display text-sm font-bold text-cyanAccent">AI Summary</span>
+          <div class="flex items-center gap-2">
+            <button id="speakSummaryBtn" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle text-xs text-mutedSlate hover:text-cyanAccent transition">🔊 Speak</button>
+            <button id="copySummaryBtn" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderSubtle text-xs text-mutedSlate hover:text-cyanAccent transition">📋 Copy</button>
+          </div>
+        </div>
+        <div id="summaryOutput" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 4: QUICK TOOLS ========== -->
+    <section id="tab-tools" class="tab-panel flex-col h-full overflow-y-auto p-4 space-y-4 no-scrollbar">
+      <!-- Creator Calculator -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-base font-bold text-white">Creator Calculator</h2>
+          <span class="font-mono text-[11px] text-cyanAccent bg-cyanAccent/10 px-2 py-0.5 rounded-md">GST & Math</span>
+        </div>
+
+        <input id="calcExprInput" type="text" placeholder="e.g. 4500 * 1.18 ya 1200 + 350" class="w-full px-3.5 py-3 rounded-xl bg-obsidian border border-borderSubtle font-mono text-base text-white placeholder-mutedSlate focus:outline-none focus:border-cyanAccent" />
+
+        <div class="grid grid-cols-4 gap-2">
+          <button class="calc-helper py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs font-mono text-cyanAccent active:scale-95" data-op="* 1.18">+18% GST</button>
+          <button class="calc-helper py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs font-mono text-violetAccent active:scale-95" data-op="* 0.18">18% Only</button>
+          <button class="calc-helper py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs font-mono text-mutedSlate active:scale-95" data-op="* 0.10">10%</button>
+          <button id="calcClearBtn" class="py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs font-mono text-red-400 active:scale-95">Clear</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-obsidian border border-borderSubtle rounded-xl px-4 py-3">
+          <span class="text-xs text-mutedSlate">Result</span>
+          <span id="calcResult" class="font-mono text-lg font-bold text-cyanAccent">0</span>
+        </div>
+
+        <button id="calcEvalBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyanAccent to-violetAccent text-obsidian font-display font-bold text-sm active:scale-[0.98] transition">
+          Calculate (=)
+        </button>
+      </div>
+
+      <!-- Phone Info & Controls -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
+        <h2 class="font-display text-base font-bold text-white">Phone Controls</h2>
+
+        <!-- Battery Row -->
+        <div class="flex items-center justify-between bg-obsidian border border-borderSubtle rounded-xl p-3">
+          <div>
+            <p class="text-xs text-mutedSlate">Battery Level</p>
+            <p id="batteryText" class="font-mono text-sm font-bold text-white mt-0.5">Checking...</p>
+          </div>
+          <button id="refreshBatteryBtn" class="px-3 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs text-cyanAccent active:scale-95">Refresh</button>
+        </div>
+
+        <!-- Clipboard Row -->
+        <div class="bg-obsidian border border-borderSubtle rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-mutedSlate">Clipboard Reader</p>
+            <button id="readClipboardBtn" class="px-3 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs text-violetAccent active:scale-95">Read Clipboard</button>
+          </div>
+          <p id="clipboardOutput" class="font-mono text-xs text-slate-300 break-all">Tap "Read Clipboard" to check copied text.</p>
+        </div>
+
+        <!-- TTS Tester -->
+        <div class="bg-obsidian border border-borderSubtle rounded-xl p-3 space-y-2">
+          <p class="text-xs text-mutedSlate">Voice / Text-to-Speech Tester</p>
+          <input id="ttsInput" type="text" value="Namaste! AI Creator Lab aapke liye ready hai." class="w-full px-3 py-2 rounded-lg bg-surface border border-borderSubtle text-xs text-white focus:outline-none focus:border-cyanAccent" />
+          <div class="flex gap-2">
+            <button id="ttsSpeakBtn" class="flex-1 py-2 rounded-lg bg-cyanAccent/15 border border-cyanAccent/40 text-cyanAccent text-xs font-medium active:scale-95">🔊 Speak</button>
+            <button id="ttsStopBtn" class="px-4 py-2 rounded-lg bg-surface border border-borderSubtle text-mutedSlate text-xs font-medium active:scale-95">Stop</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="shrink-0 h-16 bg-surface/95 backdrop-blur-md border-t border-borderSubtle grid grid-cols-4 px-2 z-20">
+    <button class="nav-btn flex flex-col items-center justify-center gap-1 text-cyanAccent" data-tab="chat">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+      </svg>
+      <span class="text-[11px] font-medium">Chat</span>
+    </button>
+    <button class="nav-btn flex fle
